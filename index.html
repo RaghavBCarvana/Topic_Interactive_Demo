@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carvana ServiceNow Topic Mapping</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 38, 73, 0.15);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #002649;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .service-category {
+            margin-bottom: 40px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .service-category:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .category-header {
+            background: #002649;
+            color: white;
+            padding: 25px 30px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+        
+        .category-header:hover {
+            background: #003d6b;
+        }
+        
+        .category-header h2 {
+            font-size: 1.6em;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .toggle-icon {
+            font-size: 1.5em;
+            transition: transform 0.3s ease;
+        }
+        
+        .toggle-icon.open {
+            transform: rotate(180deg);
+        }
+        
+        .category-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            background: #f8f9fa;
+        }
+        
+        .category-content.open {
+            max-height: 5000px;
+        }
+        
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+        
+        .topic-card {
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .topic-card:hover {
+            border-color: #fcd549;
+            box-shadow: 0 5px 20px rgba(252, 213, 73, 0.3);
+        }
+        
+        .topic-header {
+            background: #fcd549;
+            color: #002649;
+            padding: 20px;
+            font-weight: bold;
+            font-size: 1.2em;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .topic-items {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .topic-items.open {
+            max-height: 2000px;
+        }
+        
+        .topic-items ul {
+            list-style: none;
+            padding: 20px;
+        }
+        
+        .topic-items li {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #fcd549;
+            transition: all 0.2s ease;
+            color: #002649;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .topic-items li:hover {
+            background: #fff8dc;
+            transform: translateX(5px);
+        }
+        
+        .subtopic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .subtopic-arrow {
+            font-size: 0.8em;
+            transition: transform 0.3s ease;
+            margin-left: 10px;
+        }
+        
+        .subtopic-arrow.open {
+            transform: rotate(180deg);
+        }
+        
+        .catalog-items {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .catalog-items.open {
+            max-height: 1000px;
+        }
+        
+        .catalog-items ul {
+            padding-left: 0;
+            margin-top: 10px;
+        }
+        
+        .catalog-item {
+            padding: 8px 12px !important;
+            margin-bottom: 5px !important;
+            background: white !important;
+            border-left: 3px solid #002649 !important;
+            font-size: 0.9em;
+            cursor: default !important;
+        }
+        
+        .catalog-item:hover {
+            background: #e8f4f8 !important;
+            transform: translateX(3px) !important;
+        }
+        
+        .expand-all {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .expand-all button {
+            background: #fcd549;
+            color: #002649;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(252, 213, 73, 0.3);
+        }
+        
+        .expand-all button:hover {
+            background: #002649;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 38, 73, 0.3);
+        }
+        
+        .category-icon {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+        
+        .topic-arrow {
+            font-size: 0.9em;
+            transition: transform 0.3s ease;
+        }
+        
+        .topic-arrow.open {
+            transform: rotate(180deg);
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .topics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 Carvana Service Catalog</h1>
+            <p>ServiceNow Topic Mapping - 184 Total Catalog Items</p>
+        </div>
+        
+        <div class="content">
+            <div class="expand-all">
+                <button onclick="toggleAll()">Expand/Collapse All</button>
+            </div>
+            
+            <div id="catalogContainer">
+                <!-- Content will be dynamically generated -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Complete catalog data
+        const catalogData = {
+  "Business Operations": {
+    "Photo Operations": [
+      "Delete Duplicate or Wholesale Vehicle",
+      "Structure Damage or Maintenance Request"
+    ],
+    "Policy & Process Requests": [
+      "Process Team Request",
+      "Reconditioning Standards Escalation Review"
+    ],
+    "Security Operations": [
+      "Request for S&S Operations Center Coverage",
+      "Request for Upload Acknowledgement Form/Chain of Custody",
+      "Request Geofence Update",
+      "Safe and Secure Insight Request"
+    ],
+    "Vehicle Operations": [
+      "CA-Tag Disassociation Request",
+      "Overnight Vehicle Drive Cycle",
+      "Report Impound/Towed Vehicle",
+      "Request for GOA (Gone on Arrival)"
+    ],
+    "Vending Machine Operations": [
+      "Repaint Request",
+      "Report VM Audio Issue",
+      "Report VM Camera Issue",
+      "Report VM Data Integrity Issue",
+      "Request VM Lighting Change",
+      "Request VM Support",
+      "Submit a VMS Site Survey"
+    ]
+  },
+  "Developer Resources": {
+    "Data Fix / Production Change": [
+      "Production Datafix"
+    ],
+    "Database Operations": [
+      "Request Ad Hoc Database Task",
+      "Request Database Permissions Change"
+    ],
+    "Integration Requests": [
+      "FiveTran Connectors",
+      "Request API Access Key",
+      "Request Application/Extension Integration"
+    ],
+    "Service Accounts": [
+      "Request Active Directory Service Account",
+      "Request Application Service Account"
+    ]
+  },
+  "Hardware": {
+    "Accessories & Peripherals": [
+      "Accommodation Fulfillment Request",
+      "EPSON LQ-590II Printer Request",
+      "Request Additional Printer",
+      "Request Additional Workstation Tech Equipment",
+      "Request Peripheral"
+    ],
+    "Asset Lifecycle": [
+      "Employee Equipment Return",
+      "Great Gadget Return - Employee Equipment Return"
+    ],
+    "Asset Lifecylce": [
+      "RAKI IT Equipment Recycling Request"
+    ],
+    "Device Provisioning": [
+      "Request Hardware",
+      "Request Hardware (New Hires)",
+      "Request New CarFID Equipment"
+    ],
+    "Hardware Setup": [
+      "IT Hardware Desk Setup",
+      "Request Event A/V Setup & Support",
+      "Request WFH to Office"
+    ],
+    "Phones & Mobility": [
+      "Device Suspension/ Re-Activation Request",
+      "Market Operations iPad Replenishment",
+      "Reassign Mobile Device",
+      "Request a Desk Phone"
+    ],
+    "Photo Ops Equipment": [
+      "Request New Photo Tech",
+      "Ship Camera Tech"
+    ],
+    "Procurement": [
+      "IC Parts Sourcing",
+      "New Equipment Request (Safe and Secure)",
+      "Request item not available through Coupa"
+    ]
+  },
+  "HR & Onboarding": {
+    "AutoOnboard": [
+      "Onboarding New Hire -  Advocate I, Trainee, Customer Experience",
+      "Onboarding New Hire -  Advocate I, Trainee, Sell to Carvana",
+      "Onboarding New Hire - Advocate I, Verification",
+      "Onboarding New Hire - Advocate, Customer Experience (ADESA)",
+      "Onboarding New Hire - Specialist, Registration"
+    ],
+    "People Ops": [
+      "Request Mass Onboarding",
+      "Request Onboarding"
+    ]
+  },
+  "IT for IT": {
+    "Cloud Provisioning": [
+      "Cloud Resource Provisioning",
+      "Cloud Server Provisioning",
+      "Request Automated Server Build",
+      "Request New Citrix Environment",
+      "Request Server Build"
+    ],
+    "Communications & Content": [
+      "IT Communications Request",
+      "Request or Modify a Dash Space"
+    ],
+    "Decommissioning": [
+      "Cloud Decommission"
+    ],
+    "Integrations": [
+      "Cloud Integration",
+      "Request Okta Integration",
+      "Request Slack Integration"
+    ],
+    "Monitoring & Logs": [
+      "Cloud Monitoring",
+      "Request Existing PRTG Monitor Help",
+      "Request New PRTG Monitor"
+    ],
+    "Process Change": [
+      "Request Change to Standard Hardware/Software Provisioning"
+    ],
+    "Resource Management": [
+      "Cloud Networking",
+      "Request Tech Services Training"
+    ],
+    "Tech Purchasing": [
+      "Cloud Marketplace Request"
+    ]
+  },
+  "Network": {
+    "Connectivity Setup": [
+      "Request Internet Circuit Add/Change/Disconnect",
+      "Request POTS Line Add/Change/Disconnect",
+      "Request RFS Network LV Support"
+    ],
+    "Firewall & Security Rules": [
+      "Cloud Firewall Rules",
+      "Request Firewall Rule",
+      "Request Firewall Rule Change"
+    ],
+    "Wi‑Fi / VPN Access": [
+      "Request Additional Wifi Access",
+      "Request VPN Access"
+    ]
+  },
+  "Privacy & Security": {
+    "Badge Access": [
+      "Badge & Building Access Request"
+    ],
+    "Fraud & Misconduct": [
+      "False Pretense & Fraudulent Purchase Request",
+      "NICB Assistance Request",
+      "Report Lost/Stolen Equipment"
+    ],
+    "Identity & Access Management": [
+      "Delete Employee Biometric Template from Timeclock System"
+    ],
+    "MFA & Identity": [
+      "Request Multi-factor Authentication Reset",
+      "Request Name Change",
+      "Whitelist IP in Okta"
+    ],
+    "Security / S&S Issue": [
+      "Report Faulty Equipment (Cameras / Access Control)",
+      "Request S&S Technology Support"
+    ],
+    "Surveillance": [
+      "CCTV Footage Request"
+    ],
+    "TLS / SSL Certificates": [
+      "Cloud SSL Management"
+    ]
+  },
+  "Software": {
+    "Access & Accounts": [
+      "ADESA Inspections Portal (Carvana)",
+      "AMS Account Termination",
+      "Carvana ADESA Auction Operations Applications",
+      "CARVANA Corporate ADESA - All Site Account",
+      "Cloud Access Request",
+      "Manage Engineering Team Group",
+      "Request Access to Directory Folder",
+      "Request Application Account Access",
+      "Request AutoIMS Access",
+      "Request Carli Access",
+      "Request Coupa Access",
+      "Request Cruise Control (Carvana.com Admin) Access",
+      "Request Directory Folder",
+      "Request New Software or License",
+      "Request Oracle Financials Access",
+      "Request Quintiq Access",
+      "Request ServiceNow Group Access (Business Applications Only)",
+      "Request V1 Openlane",
+      "Time punch information request (Dormakaba)"
+    ],
+    "Comms & Collaboration": [
+      "Create/Modify Existing Zoom Phone Configuration",
+      "Request Community Slack Channel",
+      "Request New Custom Slack Emoji",
+      "Request Regular Slack Channel or Group",
+      "Request Shared Mailbox",
+      "Request ShareFile"
+    ],
+    "Communication Tools": [
+      "Request Distribution List"
+    ],
+    "Configuration & Setup": [
+      "Genetec Installation Request",
+      "Request Chrome OS URL Whitelist",
+      "Request Mobile Application Update (new or existing)",
+      "Request Mobile Device Profile Update (new or existing)",
+      "Request Software Upgrade",
+      "Request to Package Software",
+      "Request TV Telemetry Content"
+    ],
+    "Data & Analytics": [
+      "Create New Tableau Folder (Creates new Tableau Project)",
+      "Google Drive Data Transfer",
+      "Looker Snowflake Warehouse Request",
+      "Request Globalscape EFT / SFTP",
+      "Request Google Sites access",
+      "Request Snowflake Access",
+      "Request Tableau Server Access"
+    ]
+  },
+  "Something's Broken": {
+    "Account / Access Issue": [
+      "Fix an Account Problem",
+      "Request Password Reset / Account Unlock"
+    ],
+    "Data Recovery": [
+      "Request Confluence Resource Recovery",
+      "Request Database Restore/Recovery",
+      "Request X Drive File Restore"
+    ],
+    "Hardware Issue": [
+      "Report Broken Equipment",
+      "Report Printing / Scanning Issue"
+    ],
+    "Network Issue": [
+      "Report Network Connectivity Issue"
+    ],
+    "Photo Ops Issue": [
+      "Get Help (Photo related issue)",
+      "ICMC app functionality request"
+    ],
+    "Software Issue": [
+      "Coupa Urgent Support",
+      "Report a Tech Issue",
+      "Report inContact Issue",
+      "Report Integrated Softphone/MAX Agent issue",
+      "Report Jira Issue",
+      "Report Salesforce Issue",
+      "Report Zoom Phone Issue",
+      "Request Onna Support"
+    ]
+  },
+  "Support": {
+    "Access Support": [
+      "Request Escalation Policy Help",
+      "Request User Account Help for VictorOps"
+    ],
+    "Hardware Support": [
+      "Request CarFID Rover Mechanical Support",
+      "Request RFID / SCM Device Support"
+    ],
+    "Infrastructure Support": [
+      "Cloud Support Consultation",
+      "General Systems Support Request",
+      "Get Help (Cloud Support Issue)",
+      "KTLO Operations Request",
+      "Request New/Existing Runbook Help"
+    ],
+    "Software Support": [
+      "Logistics/TMS Ad Hoc Service Request",
+      "Request Amazon Connect Support",
+      "Request CarFID Support",
+      "Request Carli Support",
+      "Request CarTower Support",
+      "Request Chrome OS Troubleshooting",
+      "Request Coupa Support",
+      "Request DMS Support",
+      "Request for Motive",
+      "Request IRC Carli Mobile Apps Support",
+      "Request Logistics Application Support",
+      "Request Oracle Financials Support",
+      "Request Peoplesoft Support",
+      "Request Quintiq Support",
+      "Request Slack Support",
+      "Request VictorOps Existing Team Help",
+      "Request VictorOps New Team Help",
+      "Request Workday Support",
+      "Request Workspace ONE Support",
+      "Salesforce Campaign Support",
+      "ServiceNow Application Support Request",
+      "Zoom Room Issue"
+    ]
+  }
+};
+
+        // Organize topics into service categories
+        const categories = {
+            "Business & Operations": ["Business Operations", "HR & Onboarding", "Software", "Hardware"],
+            "Technical & Security Services": ["Developer Resources", "Privacy & Security", "Network", "IT for IT"],
+            "Support & Troubleshooting": ["Support", "Something's Broken"]
+        };
+
+        const categoryIcons = {
+            "Business & Operations": "💼",
+            "Technical & Security Services": "🔒",
+            "Support & Troubleshooting": "🛠️"
+        };
+
+        // Generate the catalog HTML
+        function generateCatalog() {
+            const container = document.getElementById('catalogContainer');
+            let html = '';
+
+            Object.entries(categories).forEach(([categoryName, topics]) => {
+                const icon = categoryIcons[categoryName];
+                html += `
+                    <div class="service-category">
+                        <div class="category-header" onclick="toggleCategory(this)">
+                            <h2><span class="category-icon">${icon}</span> ${categoryName}</h2>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="category-content">
+                            <div class="topics-grid">`;
+
+                topics.forEach(topic => {
+                    if (catalogData[topic]) {
+                        const subtopics = catalogData[topic];
+                        html += `
+                            <div class="topic-card">
+                                <div class="topic-header" onclick="toggleTopic(this)">
+                                    ${topic}
+                                    <span class="topic-arrow">▼</span>
+                                </div>
+                                <div class="topic-items">
+                                    <ul>`;
+
+                        Object.entries(subtopics).sort((a, b) => a[0].localeCompare(b[0])).forEach(([subtopic, items]) => {
+                            const subtopicId = `${topic}-${subtopic}`.replace(/[^a-zA-Z0-9]/g, '-');
+                            html += `
+                                <li onclick="toggleSubtopic(event, this)">
+                                    <div class="subtopic-header">
+                                        <span>${subtopic} (${items.length} items)</span>
+                                        <span class="subtopic-arrow">▼</span>
+                                    </div>
+                                    <div class="catalog-items">
+                                        <ul>`;
+                            
+                            items.forEach(item => {
+                                html += `<li class="catalog-item">${item}</li>`;
+                            });
+                            
+                            html += `
+                                        </ul>
+                                    </div>
+                                </li>`;
+                        });
+
+                        html += `
+                                    </ul>
+                                </div>
+                            </div>`;
+                    }
+                });
+
+                html += `
+                            </div>
+                        </div>
+                    </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function toggleCategory(element) {
+            const content = element.nextElementSibling;
+            const icon = element.querySelector('.toggle-icon');
+            
+            content.classList.toggle('open');
+            icon.classList.toggle('open');
+        }
+        
+        function toggleTopic(element) {
+            const items = element.nextElementSibling;
+            const arrow = element.querySelector('.topic-arrow');
+            
+            items.classList.toggle('open');
+            arrow.classList.toggle('open');
+        }
+
+        function toggleSubtopic(event, element) {
+            event.stopPropagation();
+            const catalogItems = element.querySelector('.catalog-items');
+            const arrow = element.querySelector('.subtopic-arrow');
+            
+            catalogItems.classList.toggle('open');
+            arrow.classList.toggle('open');
+        }
+        
+        let allExpanded = false;
+        
+        function toggleAll() {
+            const categories = document.querySelectorAll('.category-content');
+            const topics = document.querySelectorAll('.topic-items');
+            const catalogItems = document.querySelectorAll('.catalog-items');
+            const categoryIcons = document.querySelectorAll('.toggle-icon');
+            const topicArrows = document.querySelectorAll('.topic-arrow');
+            const subtopicArrows = document.querySelectorAll('.subtopic-arrow');
+            
+            if (!allExpanded) {
+                categories.forEach(cat => cat.classList.add('open'));
+                topics.forEach(topic => topic.classList.add('open'));
+                catalogItems.forEach(item => item.classList.add('open'));
+                categoryIcons.forEach(icon => icon.classList.add('open'));
+                topicArrows.forEach(arrow => arrow.classList.add('open'));
+                subtopicArrows.forEach(arrow => arrow.classList.add('open'));
+                allExpanded = true;
+            } else {
+                categories.forEach(cat => cat.classList.remove('open'));
+                topics.forEach(topic => topic.classList.remove('open'));
+                catalogItems.forEach(item => item.classList.remove('open'));
+                categoryIcons.forEach(icon => icon.classList.remove('open'));
+                topicArrows.forEach(arrow => arrow.classList.remove('open'));
+                subtopicArrows.forEach(arrow => arrow.classList.remove('open'));
+                allExpanded = false;
+            }
+        }
+
+        // Initialize the catalog on page load
+        generateCatalog();
+    </script>
+</body>
+</html>
